@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Booked Tickets</title>
+</head>
+<body>
+
+    <h1>My Booked Tickets</h1>
+
+    {% if tickets %}
+
+        {% for ticket in tickets %}
+
+            <div style="border:1px solid black; padding:15px; margin:15px;">
+
+                <h3>Ticket ID: {{ ticket.ticket_id }}</h3>
+
+                <p>Passenger: {{ ticket.passenger_name }}</p>
+
+                <p>Age: {{ ticket.age }}</p>
+
+                <p>Gender: {{ ticket.gender }}</p>
+
+                <p>Phone: {{ ticket.phone_number }}</p>
+
+                <p>Train: {{ ticket.train_name }}</p>
+
+                <p>Train Number: {{ ticket.train_number }}</p>
+
+                <p>From: {{ ticket.source }}</p>
+
+                <p>To: {{ ticket.destination }}</p>
+
+                <p>Journey Date: {{ ticket.journey_date }}</p>
+
+                <p>Fare: ₹{{ ticket.ticket_price }}</p>
+
+                <p>Status: {{ ticket.status }}</p>
+
+                {% if ticket.status == 'Booked' %}
+                    <form action="/cancel_ticket" method="POST">
+
+                        <input type="hidden" name="ticket_id"
+                               value="{{ ticket.ticket_id }}">
+
+                        <button type="submit">Cancel Ticket</button>
+
+                    </form>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No booked tickets found.</p>
+
+    {% endif %}
+
+    <a href="/">Back to Home</a>
+
+</body>
+</html>

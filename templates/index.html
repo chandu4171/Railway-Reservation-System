@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Railway Reservation System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eaf2f8;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 600px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #154360;
+        }
+
+        .form-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #154360;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background-color: #21618c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Railway Reservation System</h1>
+
+    <p>Welcome to Online Railway Ticket Booking</p>
+
+    <p>Search trains, book tickets and manage reservations.</p>
+    <p>
+    <a href="/tickets">View Booked Tickets</a>
+</p>
+
+    <form action="/search" method="POST">
+
+        <div class="form-group">
+            <label for="source">From Station</label>
+
+            <select name="source" id="source" required>
+                <option value="">Select Source Station</option>
+
+                {% for station in stations %}
+                    <option value="{{ station }}">{{ station }}</option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="destination">To Station</label>
+
+            <select name="destination" id="destination" required>
+                <option value="">Select Destination Station</option>
+
+                {% for station in stations %}
+                    <option value="{{ station }}">{{ station }}</option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="journey_date">Journey Date</label>
+
+            <input
+                type="date"
+                id="journey_date"
+                name="journey_date"
+                required
+            >
+        </div>
+
+        <button type="submit">Search Trains</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

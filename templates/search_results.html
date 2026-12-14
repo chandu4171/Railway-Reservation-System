@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Train Search Results</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eaf2f8;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            max-width: 750px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #154360;
+        }
+
+        .train {
+            background: #f4f6f7;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .no-trains {
+            color: #c0392b;
+            background: #fadbd8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #154360;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Train Search Results</h1>
+
+    <p><strong>From:</strong> {{ source }}</p>
+    <p><strong>To:</strong> {{ destination }}</p>
+    <p><strong>Journey Date:</strong> {{ journey_date }}</p>
+
+    {% if trains %}
+
+        <h2>Available Trains</h2>
+
+        {% for train in trains %}
+
+            <div class="train">
+
+                <h3>{{ train.train_name }}</h3>
+
+                <p>Train Number: {{ train.train_number }}</p>
+
+                <p>From: {{ train.source }}</p>
+
+                <p>To: {{ train.destination }}</p>
+
+                <p>Available Seats: {{ train.available_seats }}</p>
+
+                <p>Ticket Price: ₹{{ train.ticket_price }}</p>
+                <form action="/book" method="GET">
+    <input type="hidden" name="train_number"
+           value="{{ train.train_number }}">
+
+    <input type="hidden" name="journey_date"
+           value="{{ journey_date }}">
+
+    <button type="submit">Book Ticket</button>
+</form>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="no-trains">
+
+            <h2>No Trains Available!</h2>
+
+            <p>
+                Sorry! No trains are available from
+                <strong>{{ source }}</strong> to
+                <strong>{{ destination }}</strong>
+                for your selected journey date.
+            </p>
+
+            <p>Please try another route or date.</p>
+
+        </div>
+
+    {% endif %}
+
+    <a href="/">← Back to Home</a>
+
+</div>
+
+</body>
+</html>

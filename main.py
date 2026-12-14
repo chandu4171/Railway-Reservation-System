@@ -8,7 +8,7 @@ from general_passenger import GeneralPassenger
 from database import Database
 
 
-# CREATE TRAIN OBJECTS
+# 1. CREATE TRAIN OBJECTS
 
 train1 = Train(
     12760,
@@ -28,107 +28,141 @@ train2 = Train(
     600
 )
 
+train3 = Train(
+    12615,
+    "Chennai Express",
+    "Hyderabad",
+    "Chennai",
+    120,
+    550
+)
 
-# CONNECT TO MYSQL DATABASE
+
+# 2. CONNECT TO MYSQL DATABASE
 
 db = Database()
 
 db.insert_train(train1)
 db.insert_train(train2)
+db.insert_train(train3)
 
 
-# CREATE PASSENGER OBJECTS
-
-passenger1 = Passenger(
-    101, "Chandra", 23, "Male", 9876543210
-)
-
-passenger2 = Passenger(
-    102, "Kumar", 24, "Male", 9876543211
-)
-
-senior1 = SeniorPassenger(
-    103, "Ravi", 65, "Male", 9876543212
-)
-
-general1 = GeneralPassenger(
-    104, "Arun", 25, "Male", 9876543213
-)
-db.insert_passenger(passenger1)
-db.insert_passenger(passenger2)
-db.insert_passenger(senior1)
-db.insert_passenger(general1)
-
-
-# CREATE RESERVATION OBJECT
+# 3. CREATE RESERVATION OBJECT
 
 reservation1 = Reservation(db)
 
 
-# RAILWAY SYSTEM
+# 4. RAILWAY SYSTEM
 
 railway = RailwaySystem()
 
 railway.add_train(train1)
 railway.add_train(train2)
+railway.add_train(train3)
 
 
-print("\nAVAILABLE TRAINS")
+# 5. TRAIN SEARCH
 
-railway.search_trains("Hyderabad", "Vijayawada")
+print("\n========== TRAIN SEARCH ==========")
 
+source = input("Enter source station: ")
+destination = input("Enter destination station: ")
 
-# TICKET BOOKING
-
-print("\nTICKET BOOKING")
-
-reservation1.book_ticket(train1, passenger1)
-reservation1.book_ticket(train1, passenger2)
-reservation1.book_ticket(train2, passenger1)
+railway.search_trains(source, destination)
 
 
-# SEAT AVAILABILITY
+# 6. TICKET BOOKING
 
-print("\nSEAT AVAILABILITY")
+print("\n========== TICKET BOOKING ==========")
+
+count = int(input("\nHow many tickets do you want to book? "))
+
+for i in range(count):
+
+    print(f"\n--- PASSENGER {i+1} DETAILS ---")
+
+    name = input("Enter passenger name: ")
+    age = int(input("Enter age: "))
+    gender = input("Enter gender: ")
+    phone = int(input("Enter phone number: "))
+
+    # SELECT TICKET TYPE
+
+    print("\nSELECT TICKET TYPE")
+    print("1. General Ticket")
+    print("2. Senior Citizen Ticket")
+
+    choice = int(input("Enter your choice: "))
+
+    if choice == 1:
+
+        passenger = GeneralPassenger(
+            200 + i,
+            name,
+            age,
+            gender,
+            phone
+        )
+
+    elif choice == 2:
+
+        if age >= 60:
+
+            passenger = SeniorPassenger(
+                200 + i,
+                name,
+                age,
+                gender,
+                phone
+            )
+
+        else:
+            print("Senior Citizen Ticket is available only for age 60 or above.")
+            print("Booking General Ticket instead.")
+
+            passenger = GeneralPassenger(
+                200 + i,
+                name,
+                age,
+                gender,
+                phone
+            )
+
+    else:
+        print("Invalid choice. Booking General Ticket.")
+
+        passenger = GeneralPassenger(
+            200 + i,
+            name,
+            age,
+            gender,
+            phone
+        )
+
+    # SAVE PASSENGER DETAILS
+
+    db.insert_passenger(passenger)
+
+    # DISPLAY FARE
+
+    fare = passenger.calculate_fare(train1.ticket_price)
+
+    print("\n========== FARE DETAILS ==========")
+    print("Passenger Name:", name)
+    print("Ticket Price:", train1.ticket_price)
+    print("Final Fare:", fare)
+
+    # BOOK TICKET
+
+    reservation1.book_ticket(train1, passenger)
+
+
+# 7. SEAT AVAILABILITY
+
+print("\n========== SEAT AVAILABILITY ==========")
 
 reservation1.check_seat_availability(train1)
 
+print("\n========== THANK YOU ==========")
+print("Thank you for using Railway Reservation System!")
 
-# FARE CALCULATION
-
-print("\nFARE CALCULATION")
-
-reservation1.calculate_fare(train2, 3)
-
-
-# SENIOR CITIZEN FARE
-
-print("\nSENIOR CITIZEN FARE")
-
-reservation1.calculate_senior_fare(train2, senior1)
-
-
-# POLYMORPHISM
-
-print("\nPOLYMORPHISM")
-
-passengers = [senior1, general1]
-
-for passenger in passengers:
-    print(
-        passenger.passenger_name,
-        "Fare:",
-        passenger.calculate_fare(train2.ticket_price)
-    )
-
-# TICKET CANCELLATION
-
-# TICKET CANCELLATION
-
-print("\nTICKET CANCELLATION")
-
-reservation1.cancel_ticket(Reservation.pnr_counter - 2, train1)
-
-print("\nUPDATED SEAT AVAILABILITY")
-
-reservation1.check_seat_availability(train1)
