@@ -18,6 +18,10 @@ def get_database_connection():
         ssl_ca=os.path.join(os.path.dirname(__file__), "ca.pem"),
         ssl_verify_cert=True,
         connection_timeout=10
+        print("DB HOST:", os.getenv("RAILWAY_DB_HOST"))
+print("DB PORT:", os.getenv("RAILWAY_DB_PORT"))
+print("DB NAME:", os.getenv("RAILWAY_DB_NAME"))
+print("DB USER:", os.getenv("RAILWAY_DB_USER"))
     )
 
 
