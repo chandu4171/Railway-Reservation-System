@@ -7,8 +7,12 @@ app = Flask(__name__)
 
 
 # Database connection
-
 def get_database_connection():
+    print("DB HOST:", os.getenv("RAILWAY_DB_HOST"))
+    print("DB PORT:", os.getenv("RAILWAY_DB_PORT"))
+    print("DB NAME:", os.getenv("RAILWAY_DB_NAME"))
+    print("DB USER:", os.getenv("RAILWAY_DB_USER"))
+
     return mysql.connector.connect(
         host=os.getenv("RAILWAY_DB_HOST"),
         port=int(os.getenv("RAILWAY_DB_PORT", "4000")),
@@ -18,12 +22,7 @@ def get_database_connection():
         ssl_ca=os.path.join(os.path.dirname(__file__), "ca.pem"),
         ssl_verify_cert=True,
         connection_timeout=10
-        print("DB HOST:", os.getenv("RAILWAY_DB_HOST"))
-print("DB PORT:", os.getenv("RAILWAY_DB_PORT"))
-print("DB NAME:", os.getenv("RAILWAY_DB_NAME"))
-print("DB USER:", os.getenv("RAILWAY_DB_USER"))
     )
-
 
 
 # Home page
@@ -58,7 +57,6 @@ def search_trains():
     if source == destination:
         return "Source and destination cannot be the same.", 400
 
-    # Map dropdown station names to existing database names
     station_mapping = {
         "Hyderabad Deccan": "Hyderabad",
         "Vijayawada Junction": "Vijayawada",
@@ -72,7 +70,6 @@ def search_trains():
     connection = get_database_connection()
     cursor = connection.cursor(dictionary=True)
 
-    # Search available trains
     query = """
         SELECT train_number, train_name, source, destination,
                available_seats, ticket_price
@@ -96,6 +93,7 @@ def search_trains():
         destination=destination,
         journey_date=journey_date
     )
+
 
 # Booking page
 @app.route("/book", methods=["GET"])
@@ -125,6 +123,8 @@ def booking():
         train=train,
         journey_date=journey_date
     )
+
+
 # Confirm ticket booking
 @app.route("/confirm_booking", methods=["POST"])
 def confirm_booking():
@@ -214,6 +214,8 @@ def confirm_booking():
     finally:
         cursor.close()
         connection.close()
+
+
 # View booked tickets
 @app.route("/tickets")
 def view_tickets():
@@ -264,7 +266,6 @@ def cancel_ticket():
     try:
         connection.start_transaction()
 
-        # Find and lock the ticket
         cursor.execute(
             """
             SELECT ticket_id, train_number, status
@@ -285,7 +286,6 @@ def cancel_ticket():
             connection.rollback()
             return "This ticket is already cancelled!", 400
 
-        # Lock train record
         cursor.execute(
             """
             SELECT total_seats, available_seats
@@ -306,7 +306,6 @@ def cancel_ticket():
             connection.rollback()
             return "Seat count cannot be restored!", 400
 
-        # Update ticket status
         cursor.execute(
             """
             UPDATE tickets
@@ -316,7 +315,6 @@ def cancel_ticket():
             (ticket_id,)
         )
 
-        # Restore one available seat
         cursor.execute(
             """
             UPDATE trains
@@ -345,7 +343,8 @@ def cancel_ticket():
         cursor.close()
         connection.close()
 
-# Run Flask application
+
+# Run Flask application locally
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
