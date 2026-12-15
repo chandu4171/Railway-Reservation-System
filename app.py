@@ -7,16 +7,19 @@ app = Flask(__name__)
 
 
 # Database connection
+
 def get_database_connection():
     return mysql.connector.connect(
-        host="127.0.0.1",
-        port=3306,
-        user="root",
+        host=os.getenv("RAILWAY_DB_HOST"),
+        port=int(os.getenv("RAILWAY_DB_PORT", "4000")),
+        user=os.getenv("RAILWAY_DB_USER"),
         password=os.getenv("RAILWAY_DB_PASSWORD"),
-        database="railway_reservation",
-        use_pure=True,
-        connection_timeout=5
+        database=os.getenv("RAILWAY_DB_NAME"),
+        ssl_ca=os.path.join(os.path.dirname(__file__), "ca.pem"),
+        ssl_verify_cert=True,
+        connection_timeout=10
     )
+
 
 
 # Home page
