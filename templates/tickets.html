@@ -2,17 +2,50 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Booked Tickets</title>
+    <title>View Booked Ticket</title>
 </head>
+
 <body>
 
-    <h1>My Booked Tickets</h1>
+    <h1>View My Booked Ticket</h1>
 
+    <!-- Ticket ID Search Form -->
+    <form action="/tickets" method="POST">
+
+        <label>Enter Ticket ID:</label>
+
+        <input
+            type="number"
+            name="ticket_id"
+            placeholder="Enter your Ticket ID"
+            required
+            min="1"
+        >
+
+        <button type="submit">Search Ticket</button>
+
+    </form>
+
+    <hr>
+
+    <!-- Error Message -->
+    {% if error %}
+
+        <p style="color:red;">
+            {{ error }}
+        </p>
+
+    {% endif %}
+
+
+    <!-- Display Matching Ticket -->
     {% if tickets %}
 
         {% for ticket in tickets %}
 
             <div style="border:1px solid black; padding:15px; margin:15px;">
+
+                <h2>Ticket Details</h2>
 
                 <h3>Ticket ID: {{ ticket.ticket_id }}</h3>
 
@@ -36,28 +69,43 @@
 
                 <p>Fare: ₹{{ ticket.ticket_price }}</p>
 
-                <p>Status: {{ ticket.status }}</p>
+                <p>
+                    Status:
+                    <strong>{{ ticket.status }}</strong>
+                </p>
 
+                <!-- Cancel Ticket -->
                 {% if ticket.status == 'Booked' %}
+
                     <form action="/cancel_ticket" method="POST">
 
-                        <input type="hidden" name="ticket_id"
-                               value="{{ ticket.ticket_id }}">
+                        <input
+                            type="hidden"
+                            name="ticket_id"
+                            value="{{ ticket.ticket_id }}"
+                        >
 
-                        <button type="submit">Cancel Ticket</button>
+                        <button type="submit">
+                            Cancel Ticket
+                        </button>
 
                     </form>
+
+                {% elif ticket.status == 'Cancelled' %}
+
+                    <p style="color:red;">
+                        This ticket has been cancelled.
+                    </p>
+
                 {% endif %}
 
             </div>
 
         {% endfor %}
 
-    {% else %}
-
-        <p>No booked tickets found.</p>
-
     {% endif %}
+
+    <br>
 
     <a href="/">Back to Home</a>
 

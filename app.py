@@ -28,6 +28,7 @@ def get_database_connection():
 # Home page
 @app.route("/")
 def home():
+
     connection = get_database_connection()
     cursor = connection.cursor()
 
@@ -204,6 +205,8 @@ def confirm_booking():
         <p>Train: {train['train_name']}</p>
         <p>Journey Date: {journey_date}</p>
         <p>Ticket Price: ₹{train['ticket_price']}</p>
+        <a href="/tickets">View Your Ticket</a>
+        <br><br>
         <a href="/">Back to Home</a>
         """
 
@@ -216,42 +219,71 @@ def confirm_booking():
         connection.close()
 
 
-# View booked tickets
-@app.route("/tickets")
+# View ticket using Ticket ID
+@app.route("/tickets", methods=["GET", "POST"])
 def view_tickets():
+
+    if request.method == "GET":
+        return render_template(
+            "tickets.html",
+            tickets=[],
+            error=None
+        )
+
+    ticket_id = request.form.get("ticket_id", "").strip()
+
+    if not ticket_id.isdigit():
+        return render_template(
+            "tickets.html",
+            tickets=[],
+            error="Please enter a valid Ticket ID."
+        )
 
     connection = get_database_connection()
     cursor = connection.cursor(dictionary=True)
 
-    query = """
-        SELECT
-            t.ticket_id,
-            p.passenger_name,
-            p.age,
-            p.gender,
-            p.phone_number,
-            tr.train_name,
-            tr.train_number,
-            tr.source,
-            tr.destination,
-            t.journey_date,
-            t.ticket_price,
-            t.status
-        FROM tickets t
-        JOIN passengers p
-            ON t.passenger_id = p.passenger_id
-        JOIN trains tr
-            ON t.train_number = tr.train_number
-        ORDER BY t.ticket_id DESC
-    """
+    try:
+        query = """
+            SELECT
+                t.ticket_id,
+                p.passenger_name,
+                p.age,
+                p.gender,
+                p.phone_number,
+                tr.train_name,
+                tr.train_number,
+                tr.source,
+                tr.destination,
+                t.journey_date,
+                t.ticket_price,
+                t.status
+            FROM tickets t
+            JOIN passengers p
+                ON t.passenger_id = p.passenger_id
+            JOIN trains tr
+                ON t.train_number = tr.train_number
+            WHERE t.ticket_id = %s
+        """
 
-    cursor.execute(query)
-    tickets = cursor.fetchall()
+        cursor.execute(query, (int(ticket_id),))
+        ticket = cursor.fetchone()
 
-    cursor.close()
-    connection.close()
+        if not ticket:
+            return render_template(
+                "tickets.html",
+                tickets=[],
+                error="Ticket not found. Please check your Ticket ID."
+            )
 
-    return render_template("tickets.html", tickets=tickets)
+        return render_template(
+            "tickets.html",
+            tickets=[ticket],
+            error=None
+        )
+
+    finally:
+        cursor.close()
+        connection.close()
 
 
 # Cancel booked ticket
@@ -330,7 +362,7 @@ def cancel_ticket():
         <h1>Ticket Cancelled Successfully!</h1>
         <p>Ticket ID: {ticket_id}</p>
         <p>Your seat has been restored.</p>
-        <a href="/tickets">View Booked Tickets</a>
+        <a href="/tickets">View Tickets</a>
         <br><br>
         <a href="/">Back to Home</a>
         """
@@ -346,9 +378,12 @@ def cancel_ticket():
 
 # Run Flask application locally
 if __name__ == "__main__":
-    app.run(
-        host="127.0.0.1",
-        port=5055,
-        debug=False,
-        use_reloader=False
-    )
+    try:
+        print("Testing database connection...")
+        connection = get_database_connection()
+        print("DATABASE CONNECTED SUCCESSFULLY!")
+        connection.close()
+    except Exception as e:
+        print("DATABASE ERROR:", repr(e))
+
+    app.run(host="127.0.0.1", port=5055, debug=True)
