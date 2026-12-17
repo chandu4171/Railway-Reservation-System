@@ -2,6 +2,7 @@
 from flask import Flask, render_template, request
 import mysql.connector
 import os
+import re
 
 app = Flask(__name__)
 
@@ -130,13 +131,22 @@ def booking():
 @app.route("/confirm_booking", methods=["POST"])
 def confirm_booking():
 
-    passenger_name = request.form.get("passenger_name")
+    # Get passenger details
+    passenger_name = (request.form.get("passenger_name") or "").strip()
     age = request.form.get("age")
     gender = request.form.get("gender")
     phone_number = request.form.get("phone_number")
     train_number = request.form.get("train_number")
     journey_date = request.form.get("journey_date")
 
+    # Passenger name validation
+    if not passenger_name:
+        return "Passenger name cannot be empty!", 400
+
+    if not re.fullmatch(r"[A-Za-z ]+", passenger_name):
+        return "Invalid passenger name! Please enter alphabets only.", 400
+
+    # Database connection
     connection = get_database_connection()
     cursor = connection.cursor(dictionary=True)
 
@@ -159,6 +169,7 @@ def confirm_booking():
             connection.rollback()
             return "Sorry! No seats are available.", 400
 
+        # Insert passenger details
         cursor.execute(
             """
             INSERT INTO passengers
@@ -170,6 +181,7 @@ def confirm_booking():
 
         passenger_id = cursor.lastrowid
 
+        # Insert ticket details
         cursor.execute(
             """
             INSERT INTO tickets
@@ -187,6 +199,7 @@ def confirm_booking():
 
         ticket_id = cursor.lastrowid
 
+        # Update available seats
         cursor.execute(
             """
             UPDATE trains
@@ -338,6 +351,7 @@ def cancel_ticket():
             connection.rollback()
             return "Seat count cannot be restored!", 400
 
+        # Update ticket status
         cursor.execute(
             """
             UPDATE tickets
@@ -347,6 +361,7 @@ def cancel_ticket():
             (ticket_id,)
         )
 
+        # Restore available seat
         cursor.execute(
             """
             UPDATE trains
@@ -378,11 +393,13 @@ def cancel_ticket():
 
 # Run Flask application locally
 if __name__ == "__main__":
+
     try:
         print("Testing database connection...")
         connection = get_database_connection()
         print("DATABASE CONNECTED SUCCESSFULLY!")
         connection.close()
+
     except Exception as e:
         print("DATABASE ERROR:", repr(e))
 
